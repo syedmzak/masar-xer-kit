@@ -5,7 +5,7 @@ description: Check, fix, recalculate and print Primavera P6 .xer schedule files 
 
 # Masar XER Kit
 
-Masar XER Kit lets you work on `.xer` schedule files (the export format of Oracle Primavera P6) when P6 is not available. It is one Python file, `scripts/xerkit.py`, that uses only the Python standard library. Nothing has to be installed.
+Masar XER Kit lets you work on `.xer` schedule files (the export format of Oracle Primavera P6) when P6 is not available. It is one Python file, `xerkit.py`, that uses only the Python standard library. Nothing has to be installed.
 
 What it does:
 - **Reads and writes losslessly.** Every line you do not change is written back byte-for-byte, so P6 imports the file unchanged except for your edits.
@@ -16,10 +16,26 @@ What it does:
 
 Not affiliated with Oracle. Primavera and P6 are trademarks of Oracle.
 
-## Before you start
+## Before you start: get the tool (first use only)
 
+The tool files are published on the project's GitHub release. They are not inside this skill. Download them once, check them, and reuse them.
+
+| File | Download URL | SHA-256 |
+|---|---|---|
+| xerkit.py (required) | https://github.com/syedmzak/masar-xer-kit/releases/download/v1.0.0/xerkit.py | e85ce1a8148bee3dd467430e1d8d01bc6b298bbc0121d797077d445448ced245 |
+| xer-viewer.html (optional viewer) | https://github.com/syedmzak/masar-xer-kit/releases/download/v1.0.0/xer-viewer.html | c6c791e27c7855325a6bafe883cda680cb612942458047e80a424c05f06b94dc |
+| sample-villa.xer (optional sample) | https://github.com/syedmzak/masar-xer-kit/releases/download/v1.0.0/sample-villa.xer | 0d8cba839bf9e576a0ac0705e86622cf67949253cf769e37638c68256f813379 |
+
+1. **Choose a tool folder.** On the user's own computer, use `<home>/.masar-xer-kit/1.0.0/`. In a temporary sandbox, use any working folder.
+2. **Reuse if present.** If `xerkit.py` is already in that folder, or in a `tools/` folder next to this SKILL.md (the offline `.skill` bundle), and its SHA-256 matches the table, use it.
+3. **Download otherwise.** Use whatever the environment offers: Python's `urllib.request`, curl, or PowerShell `Invoke-WebRequest`.
+4. **Verify the SHA-256** of each downloaded file against the table. If it does not match, delete the file, do not run it, and tell the user.
+5. **No network?** Ask the user to download `xerkit.py` from https://github.com/syedmzak/masar-xer-kit/releases/tag/v1.0.0 and tell you where it is saved. Verify it the same way.
+
+In the steps below, `XK` stands for the full path of the verified `xerkit.py`.
+
+Other rules before you start:
 - **Find Python.** Run `python --version`, or `python3`, or `py` on Windows. Python 3.8 or later is needed. If it is missing, tell the user and stop.
-- **Locate the script.** It is at `scripts/xerkit.py` next to this file. In the examples below, `XK` stands for its full path.
 - **Never edit the user's own file.** Copy it first, for example to `<name>_edit.xer`, and work on the copy.
 - **Work where the file lives.** On the user's own computer, keep the work on that computer.
 
@@ -37,7 +53,7 @@ Not affiliated with Oracle. Primavera and P6 are trademarks of Oracle.
 ## Python API (for edits)
 
 ```python
-import sys; sys.path.insert(0, r'<folder of xerkit.py>'); import xerkit as k
+import sys; sys.path.insert(0, r'<tool folder>'); import xerkit as k
 x = k.Xer(r'copy.xer')
 
 t = x.find('TASK', task_code='A1070')[0]          # rows are lists: use x.get / x.set, not t['field']
@@ -83,8 +99,8 @@ An XER also carries no baselines. Text edits such as renames, WBS names and code
 
 ## Viewer
 
-`viewer/XER Viewer.html` is a read-only viewer the user can open in Chrome or Edge. They pick an .xer file, and it shows the WBS, activities, dates, float, critical path and Gantt, and can export to CSV. The file is read locally, never uploaded. Offer it when the user wants to look at a programme themselves.
+`xer-viewer.html` (optional download, see the table above) is a read-only viewer the user opens in Chrome or Edge. They pick an .xer file, and it shows the WBS, activities, dates, float, critical path and Gantt, and can export to CSV. The file is read locally, never uploaded. Offer it when the user wants to look at a programme themselves: download it into the tool folder, verify it, and give the user its path.
 
 ## Try it
 
-`samples/sample-villa.xer` is a small made-up project with 20 activities. Run `python XK cpm samples/sample-villa.xer`, then `ganttpdf` on it, to see the tool work end to end.
+`sample-villa.xer` (optional download) is a small made-up project with 20 activities. Run `cpm` on it, then `ganttpdf`, to see the tool work end to end.

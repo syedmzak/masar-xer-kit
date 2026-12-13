@@ -1,6 +1,6 @@
 {
   "name": "masar-xer-kit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Check, fix, recalculate (F9) and print .xer schedule files without Primavera P6. Lossless edits, CPM check, Activity-ID compare, A3 Gantt PDF, read-only viewer.",
   "author": { "name": "Syed Mohammed Zakaria", "url": "https://github.com/syedmzak" },
   "homepage": "https://github.com/syedmzak/masar-xer-kit",

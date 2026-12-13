@@ -6,7 +6,7 @@ Masar XER Kit is a free tool for planners, project managers, QA/QC and tender te
 
 - **A Claude plugin.** You ask Claude in plain language, for example "rename A1070", "add an activity after the foundations", "check this programme" or "print me an A3 Gantt". Claude does the edit, recalculates and checks the result.
 - **A command-line tool.** `xerkit.py` is one Python file that uses only the standard library, so there is nothing to install. It runs on Windows (x64 and ARM64), macOS and Linux.
-- **A read-only viewer.** `XER Viewer.html` opens any `.xer` in Chrome or Edge. The file is read on your computer and never uploaded.
+- **A read-only viewer.** `tools/xer-viewer.html` opens any `.xer` in Chrome or Edge. The file is read on your computer and never uploaded.
 
 ![Sample Gantt printed by Masar XER Kit](docs/sample-villa-gantt.png)
 
@@ -53,7 +53,7 @@ Download `masar-xer-kit.skill` from the [Releases](../../releases) page and uplo
 
 ### On its own (no Claude)
 
-Download `plugins/masar-xer-kit/skills/masar-xer-kit/scripts/xerkit.py` and run it with Python 3.8 or later:
+Download `tools/xerkit.py` (or `xerkit.py` from the [Releases](../../releases) page) and run it with Python 3.8 or later:
 
 ```
 python xerkit.py --help
@@ -93,6 +93,16 @@ print(x.log)         # change log: (table, id, field, old, new, note)
 
 The full API and rules are in [`SKILL.md`](plugins/masar-xer-kit/skills/masar-xer-kit/SKILL.md).
 
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `tools/xerkit.py` | The tool (also attached to each release) |
+| `tools/xer-viewer.html` | Read-only viewer |
+| `samples/sample-villa.xer` | Made-up sample project |
+| `plugins/masar-xer-kit/` | The Claude plugin: instructions only. On first use Claude downloads `xerkit.py` from the release and checks its SHA-256 before running it. |
+| `docs/` | Sample Gantt (PDF and picture) |
+
 ## How it works (in brief)
 
 - **Lossless file model.** An `.xer` is a tab-separated text file with tables (`%T`), field lists (`%F`) and rows (`%R`). The kit keeps every original line exactly as read. Only rows you change are rebuilt, and only in the fields you set. That is why P6 accepts the result.
@@ -113,7 +123,7 @@ The full API and rules are in [`SKILL.md`](plugins/masar-xer-kit/skills/masar-xe
 
 ## Try it
 
-`plugins/masar-xer-kit/skills/masar-xer-kit/samples/sample-villa.xer` is a small made-up project with 20 activities, built for this kit. It is not an export from P6.
+`samples/sample-villa.xer` is a small made-up project with 20 activities, built for this kit. It is not an export from P6.
 
 ```
 python xerkit.py cpm samples/sample-villa.xer
