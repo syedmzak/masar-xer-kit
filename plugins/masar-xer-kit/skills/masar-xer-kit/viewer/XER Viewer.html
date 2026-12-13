@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Masar XER Kit - XER Viewer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:12px "Segoe UI",Arial,sans-serif;color:#1d2430;height:100vh;display:flex;flex-direction:column;background:#f4f6f9}
+header{background:#1f3a5f;color:#fff;padding:7px 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:38px}
+header h1{font-size:15px;margin:0;font-weight:600;white-space:nowrap}
+header .meta{font-size:12px;opacity:.92}
+.bar{display:flex;gap:6px;align-items:center;padding:6px 12px;background:#fff;border-bottom:1px solid #d5dbe3;flex-wrap:wrap}
+.bar .sep{width:1px;height:20px;background:#d5dbe3;margin:0 4px}
+button,select,input{font:inherit}
+button{border:1px solid #b8c2cf;background:#fff;border-radius:4px;padding:3px 10px;cursor:pointer;color:#1d2430}
+button:hover{background:#eef2f7}
+button.on{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+input[type=search]{border:1px solid #b8c2cf;border-radius:4px;padding:3px 8px;width:220px}
+.hide{display:none!important}
+#drop{flex:1;display:flex;align-items:center;justify-content:center}
+#drop .box{border:2px dashed #9aa7b8;border-radius:10px;padding:40px 60px;text-align:center;background:#fff;color:#44505f;max-width:660px;line-height:1.6}
+#drop .box b{font-size:16px;color:#1d2430}
+#drop.over .box{border-color:#1f3a5f;background:#eef3f9}
+#err{color:#b3261e;font-weight:600}
+#scroller{flex:1;overflow:auto;background:#fff;position:relative}
+#inner{position:relative}
+#head{position:sticky;top:0;z-index:5;display:flex;background:#eef2f7;border-bottom:1px solid #c7cfda;height:40px}
+#lh{position:sticky;left:0;z-index:6;display:flex;width:696px;flex:none;background:#eef2f7;border-right:1px solid #c7cfda;font-weight:600;align-items:flex-end}
+#lh span{padding:0 4px 5px;flex:none}
+#ts{position:relative;height:40px;flex:none;overflow:hidden}
+.tu{position:absolute;height:20px;line-height:20px;padding-left:3px;border-left:1px solid #c7cfda;white-space:nowrap;overflow:hidden;font-size:11px;color:#44505f}
+.tu.top{top:0;font-weight:600;color:#1d2430}
+.tu.bot{top:20px}
+#body{display:flex}
+#left{position:sticky;left:0;z-index:3;width:696px;flex:none;background:#fff;border-right:1px solid #c7cfda}
+.r{display:flex;height:22px;line-height:21px;border-bottom:1px solid #eef1f5;white-space:nowrap;cursor:pointer}
+.r span{overflow:hidden;text-overflow:ellipsis;padding:0 4px;flex:none}
+.cid{width:150px}.cnm{width:290px}.cdu{width:48px;text-align:right}.cst,.cfi{width:78px}.ctf{width:52px;text-align:right}
+.wn{width:488px;font-weight:600}
+.tg{display:inline-block;width:14px;color:#44505f}
+.r.w{background:#e6edf5}.r.w.d0{background:#c9d6e6}.r.w.d1{background:#d6e0ec}
+.r.t.cr .cid,.r.t.cr .cnm{color:#b3261e}
+.neg{color:#b3261e;font-weight:600}
+.r:hover{background:#f4f8fd}
+.sel,.r.sel,.gr.sel{background:#fff1b8!important}
+#gantt{position:relative;flex:none}
+.gr{position:absolute;left:0;right:0;height:22px;border-bottom:1px solid #f1f3f6}
+.gr.w{background:#f2f6fa}
+.gl{position:absolute;top:0;bottom:0;width:0;border-left:1px solid #eef1f5}
+.gl.gm{border-left-color:#c9d1dc}
+.dd{position:absolute;top:0;bottom:0;border-left:2px dashed #d9822b;z-index:1}
+.tb{position:absolute;top:6px;height:10px;background:#3b7dd8;border-radius:2px}
+.tb.cr{background:#d43f3a}
+.tb.loe{background:#9aa7b8}
+.tb.done{background:#5c8a3a}
+.ms{position:absolute;top:6px;width:10px;height:10px;background:#1d2430;transform:rotate(45deg)}
+.ms.cr{background:#d43f3a}
+.fl{position:absolute;top:10px;height:2px;background:#9b9b9b}
+.sb{position:absolute;top:8px;height:6px;background:#1f3a5f;border-radius:1px}
+.lb{position:absolute;top:0;line-height:21px;font-size:11px;color:#44505f;white-space:nowrap;pointer-events:none}
+#det{height:240px;border-top:3px solid #1f3a5f;background:#fff;overflow:auto;padding:8px 12px;flex:none}
+#det h3{margin:0 0 6px;font-size:14px}
+#det .kv{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:8px;color:#44505f}
+#det .kv b{color:#1d2430}
+#det .two{display:flex;gap:16px}
+#det .two>div{flex:1;min-width:0}
+#det h4{margin:4px 0;font-size:12px}
+table.rel{border-collapse:collapse;width:100%}
+table.rel th{background:#eef2f7;text-align:left;font-weight:600;padding:2px 5px;border-bottom:1px solid #c7cfda}
+table.rel td{padding:2px 5px;border-bottom:1px solid #eef1f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+table.rel tr[data-id]{cursor:pointer}
+table.rel tr[data-id]:hover{background:#f4f8fd}
+.n{text-align:right}
+#modal{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+#modal .card{background:#fff;border-radius:8px;width:min(900px,92vw);max-height:86vh;overflow:auto;padding:16px 20px}
+#modal h2{margin:0 0 4px;font-size:16px}
+#modal h4{margin:14px 0 4px;font-size:13px}
+#modal .note{color:#44505f;margin:0 0 6px}
+#modal .codes span{display:inline-block;margin:2px 6px 2px 0;padding:1px 6px;border:1px solid #c7cfda;border-radius:3px;cursor:pointer}
+#modal .codes span:hover{background:#eef3f9}
+.ok{color:#2e7d32;font-weight:600}.warn{color:#b3261e;font-weight:600}
+.legend{display:flex;gap:10px;align-items:center;color:#44505f}
+.legend i{display:inline-block;width:18px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <h1>XER Viewer</h1>
+  <span class="meta" id="meta">Primavera P6 programme viewer. Reads the file on this computer only; nothing is uploaded.</span>
+</header>
+<div class="bar">
+  <button id="open">Open XER…</button>
+  <input type="file" id="file" accept=".xer" class="hide">
+  <select id="proj" class="hide"></select>
+  <span class="sep"></span>
+  <span class="needs hide">Show:</span>
+  <button class="needs hide flt on" data-f="all">All</button>
+  <button class="needs hide flt" data-f="crit">Critical</button>
+  <button class="needs hide flt" data-f="mile">Milestones</button>
+  <button class="needs hide flt" data-f="neg">Negative float</button>
+  <input class="needs hide" type="search" id="q" placeholder="Search Activity ID or name">
+  <span class="sep needs hide"></span>
+  <button class="needs hide" id="col">Collapse all</button>
+  <button class="needs hide" id="exp">Expand all</button>
+  <span class="sep needs hide"></span>
+  <span class="needs hide">Timescale:</span>
+  <button class="needs hide zm" data-z="week">Weeks</button>
+  <button class="needs hide zm on" data-z="month">Months</button>
+  <button class="needs hide zm" data-z="quarter">Quarters</button>
+  <button class="needs hide" id="lbl">Names on bars</button>
+  <span class="sep needs hide"></span>
+  <button class="needs hide" id="chk">Checks</button>
+  <button class="needs hide" id="csv" title="Exports the rows currently shown (use Expand all and Show: All for the full list)">Export to Excel (CSV)</button>
+  <span class="legend needs hide"><span><i style="background:#d43f3a"></i>Critical</span><span><i style="background:#3b7dd8"></i>Non-critical</span><span><i style="background:#9b9b9b;height:2px"></i>Total float</span><span><i style="background:#1f3a5f;height:5px"></i>WBS</span><span><i style="border-left:2px dashed #d9822b;width:2px;height:12px;border-radius:0"></i>Data date</span></span>
+</div>
+<div id="drop"><div class="box">
+  <b>Open a Primavera P6 programme (.xer)</b><br>
+  Click <b>Open XER…</b> above, or drag the file onto this window.<br>
+  Shows the WBS, activities, durations, dates, float and critical path as Primavera last calculated them,
+  with each activity's predecessors and successors.<br>
+  <span id="err"></span>
+</div></div>
+<div id="scroller" class="hide">
+  <div id="inner">
+    <div id="head">
+      <div id="lh"><span class="cid">Activity ID</span><span class="cnm">Activity name</span><span class="cdu">Dur (d)</span><span class="cst">Start</span><span class="cfi">Finish</span><span class="ctf">TF (d)</span></div>
+      <div id="ts"></div>
+    </div>
+    <div id="body"><div id="left"></div><div id="gantt"></div></div>
+  </div>
+</div>
+<div id="det" class="hide"></div>
+<div id="modal" class="hide"><div class="card" id="mcard"></div></div>
+
+<script>
+'use strict';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ROWH=22, DAY=864e5;
+const ZOOM={week:{ppd:7,top:'monthyear',bot:'week'},month:{ppd:2.4,top:'year',bot:'month'},quarter:{ppd:0.8,top:'year',bot:'quarter'}};
+const TYPE={TT_Task:'Task dependent',TT_Mile:'Start milestone',TT_FinMile:'Finish milestone',TT_LOE:'Level of effort',TT_WBS:'WBS summary',TT_Rsrc:'Resource dependent'};
+const CSTR={CS_MSO:'Start on',CS_MSOA:'Start on or after',CS_MSOB:'Start on or before',CS_MEO:'Finish on',CS_MEOA:'Finish on or after',CS_MEOB:'Finish on or before',CS_ALAP:'As late as possible',CS_MANDSTART:'Mandatory start',CS_MANDFIN:'Mandatory finish'};
+const STAT={TK_NotStart:'Not started',TK_Active:'In progress',TK_Complete:'Completed'};
+const $=s=>document.querySelector(s);
+let X=null,P=null,W={},T={},TASKS=[],ROOT=null,RELS=0,t0=null,t1=null,DD=null,FIN=null,fileName='';
+let collapsed=new Set(),sel=null,zoom='month',filt='all',q='',labels=false,VIS=[],pxf=null;
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function pd(s){if(!s)return null;const m=/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?/.exec(s);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null}
+function fd(d){return d?String(d.getDate()).padStart(2,'0')+'-'+MON[d.getMonth()]+'-'+String(d.getFullYear()).slice(2):''}
+function num(v){return v==null||isNaN(v)?'':(Math.abs(v-Math.round(v))<0.05?String(Math.round(v)):v.toFixed(1))}
+const isMile=t=>t.type==='TT_Mile'||t.type==='TT_FinMile';
+const isCrit=t=>t.tf!=null&&t.tf<=1e-6&&t.status!=='TK_Complete';
+
+function parseXer(text){
+  const t={};let cur=null,hdr=null;
+  for(const ln of text.split(/\r?\n/)){
+    if(ln.startsWith('ERMHDR')){hdr=ln.split('\t');continue}
+    const tag=ln.slice(0,2);
+    if(tag==='%T'){cur=ln.split('\t')[1];t[cur]={f:[],r:[]}}
+    else if(tag==='%F'){t[cur].f=ln.split('\t').slice(1)}
+    else if(tag==='%R'){const v=ln.split('\t').slice(1),o={};t[cur].f.forEach((k,i)=>o[k]=v[i]==null?'':v[i]);t[cur].r.push(o)}
+    else if(tag==='%E'||ln===''){}
+    else if(cur&&t[cur].r.length){const o=t[cur].r[t[cur].r.length-1],k=t[cur].f[t[cur].f.length-1];o[k]+='\n'+ln}
+  }
+  return {hdr,t,rows:n=>t[n]?t[n].r:[]};
+}
+
+function openFile(f){
+  if(!f)return;
+  $('#err').textContent='';
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const txt=new TextDecoder('windows-1252').decode(rd.result);
+      const x=parseXer(txt);
+      if(!x.hdr||!x.t.TASK||!x.t.PROJECT)throw new Error('"'+f.name+'" does not look like a Primavera XER file (no ERMHDR line or TASK table).');
+      X=x;fileName=f.name;
+      const projs=X.rows('PROJECT').filter(p=>X.rows('TASK').some(t=>t.proj_id===p.proj_id));
+      if(!projs.length)throw new Error('The file has no activities.');
+      const s=$('#proj');
+      s.innerHTML=projs.map(p=>`<option value="${esc(p.proj_id)}">${esc(p.proj_short_name)}</option>`).join('');
+      s.classList.toggle('hide',projs.length<2);
+      build(projs[0].proj_id);
+    }catch(e){$('#err').textContent=e.message;$('#drop').classList.remove('hide');$('#scroller').classList.add('hide')}
+  };
+  rd.readAsArrayBuffer(f);
+}
+
+function build(pid){
+  P=X.rows('PROJECT').find(p=>p.proj_id===pid);
+  const cal={};X.rows('CALENDAR').forEach(c=>cal[c.clndr_id]={name:c.clndr_name,h:parseFloat(c.day_hr_cnt)||8});
+  W={};T={};TASKS=[];RELS=0;collapsed=new Set();sel=null;
+  X.rows('PROJWBS').filter(w=>w.proj_id===pid).forEach(w=>W[w.wbs_id]={id:w.wbs_id,name:w.wbs_name,code:w.wbs_short_name,parent:w.parent_wbs_id,seq:+w.seq_num||0,root:w.proj_node_flag==='Y',kids:[],tasks:[],s:null,f:null,n:0});
+  ROOT=Object.values(W).find(w=>w.root);
+  if(!ROOT){ROOT={id:'__root',name:P.proj_short_name,code:P.proj_short_name,parent:'',seq:0,root:true,kids:[],tasks:[],s:null,f:null,n:0};W[ROOT.id]=ROOT}
+  Object.values(W).forEach(w=>{if(w===ROOT)return;(W[w.parent]&&W[w.parent]!==w?W[w.parent]:ROOT).kids.push(w)});
+  X.rows('TASK').filter(t=>t.proj_id===pid).forEach(t=>{
+    const c=cal[t.clndr_id]||{h:8,name:'(calendar not in file)'};
+    const o={id:t.task_id,code:t.task_code,name:t.task_name,type:t.task_type,wbs:t.wbs_id,cal:c,
+      dur:(parseFloat(t.target_drtn_hr_cnt)||0)/c.h,rem:(parseFloat(t.remain_drtn_hr_cnt)||0)/c.h,
+      s:pd(t.act_start_date)||pd(t.early_start_date)||pd(t.target_start_date),
+      f:pd(t.act_end_date)||pd(t.early_end_date)||pd(t.target_end_date),
+      as:pd(t.act_start_date),af:pd(t.act_end_date),ls:pd(t.late_start_date),lf:pd(t.late_end_date),
+      tf:t.total_float_hr_cnt===''||t.total_float_hr_cnt==null?null:parseFloat(t.total_float_hr_cnt)/c.h,
+      ff:t.free_float_hr_cnt===''||t.free_float_hr_cnt==null?null:parseFloat(t.free_float_hr_cnt)/c.h,
+      cstr:t.cstr_type,cstrd:pd(t.cstr_date),cstr2:t.cstr_type2,cstrd2:pd(t.cstr_date2),status:t.status_code,pct:t.phys_complete_pct,pred:[],succ:[]};
+    T[o.id]=o;TASKS.push(o);(W[o.wbs]||ROOT).tasks.push(o);
+  });
+  X.rows('TASKPRED').forEach(r=>{const a=T[r.pred_task_id],b=T[r.task_id];if(a&&b){const l={a,b,type:String(r.pred_type).replace('PR_',''),lag:(parseFloat(r.lag_hr_cnt)||0)/a.cal.h};a.succ.push(l);b.pred.push(l);RELS++}});
+  const byS=(a,b)=>(a.s||0)-(b.s||0)||a.code.localeCompare(b.code,undefined,{numeric:true});
+  (function agg(w){
+    w.kids.sort((a,b)=>a.seq-b.seq||a.code.localeCompare(b.code,undefined,{numeric:true}));
+    w.tasks.sort(byS);
+    let s=null,f=null,n=w.tasks.length;
+    for(const t of w.tasks){if(t.s&&(!s||t.s<s))s=t.s;if(t.f&&(!f||t.f>f))f=t.f}
+    for(const k of w.kids){agg(k);n+=k.n;if(k.s&&(!s||k.s<s))s=k.s;if(k.f&&(!f||k.f>f))f=k.f}
+    w.s=s;w.f=f;w.n=n;
+  })(ROOT);
+  DD=pd(P.last_recalc_date)||pd(P.plan_start_date);
+  let mn=null,mx=null;
+  TASKS.forEach(t=>{if(t.s&&(!mn||t.s<mn))mn=t.s;[t.f,t.lf].forEach(d=>{if(d&&(!mx||d>mx))mx=d})});
+  FIN=null;TASKS.forEach(t=>{if(t.f&&t.type!=='TT_LOE'&&(!FIN||t.f>FIN))FIN=t.f});
+  mn=mn||DD||new Date();mx=mx||new Date(mn.getTime()+365*DAY);
+  if(DD&&DD<mn)mn=DD;
+  const m0=new Date(mn.getTime()-10*DAY);t0=new Date(m0.getFullYear(),m0.getMonth(),1);
+  t1=new Date(mx.getTime()+45*DAY);
+  const h=X.hdr;
+  $('#meta').innerHTML=`<b>${esc(fileName)}</b> &nbsp;|&nbsp; ${esc(P.proj_short_name)} &nbsp;|&nbsp; ${esc(ROOT.name)} &nbsp;|&nbsp; Data date <b>${fd(DD)}</b> &nbsp;|&nbsp; Start <b>${fd(mn)}</b> &nbsp;|&nbsp; Finish <b>${fd(FIN)}</b> &nbsp;|&nbsp; ${TASKS.length} activities, ${RELS} relationships, ${TASKS.filter(isCrit).length} critical &nbsp;|&nbsp; P6 v${esc(h[1])}, exported ${esc(h[2])}`;
+  $('#drop').classList.add('hide');$('#scroller').classList.remove('hide');$('#det').classList.add('hide');
+  document.querySelectorAll('.needs').forEach(e=>e.classList.remove('hide'));
+  render();
+  $('#scroller').scrollTop=0;$('#scroller').scrollLeft=0;
+}
+
+function match(t){
+  if(filt==='crit'&&!isCrit(t))return false;
+  if(filt==='mile'&&!isMile(t))return false;
+  if(filt==='neg'&&!(t.tf!=null&&t.tf<-1e-6))return false;
+  if(q){const s=q.toLowerCase();if(!t.code.toLowerCase().includes(s)&&!t.name.toLowerCase().includes(s))return false}
+  return true;
+}
+function visibleRows(){
+  const active=filt!=='all'||!!q;
+  function walk(w,d){
+    const tk=w.tasks.filter(match);
+    const kr=[];for(const k of w.kids)kr.push(...walk(k,d+1));
+    if(active&&!tk.length&&!kr.length)return[];
+    const row={kind:'w',w,d};
+    if(!active&&collapsed.has(w.id))return[row];
+    return[row,...tk.map(t=>({kind:'t',t,d:d+1})),...kr];
+  }
+  return walk(ROOT,0);
+}
+function units(kind){
+  const out=[];let d;
+  if(kind==='year'){d=new Date(t0.getFullYear(),0,1);while(d<t1){out.push({d,l:''+d.getFullYear()});d=new Date(d.getFullYear()+1,0,1)}}
+  else if(kind==='quarter'){d=new Date(t0.getFullYear(),Math.floor(t0.getMonth()/3)*3,1);while(d<t1){out.push({d,l:'Q'+(Math.floor(d.getMonth()/3)+1)});d=new Date(d.getFullYear(),d.getMonth()+3,1)}}
+  else if(kind==='month'||kind==='monthyear'){d=new Date(t0.getFullYear(),t0.getMonth(),1);while(d<t1){out.push({d,l:MON[d.getMonth()]+(kind==='monthyear'?' '+d.getFullYear():'')});d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+  else if(kind==='week'){d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-((t0.getDay()+1)%7));while(d<t1){out.push({d,l:String(d.getDate())});d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7)}}
+  return out;
+}
+
+function render(){
+  const z=ZOOM[zoom],ppd=z.ppd;
+  const GW=Math.ceil((t1-t0)/DAY*ppd)+40;
+  const px=d=>(d-t0)/DAY*ppd;pxf=px;
+  VIS=visibleRows();
+  const H=[];
+  for(const [kind,cls] of [[z.top,'top'],[z.bot,'bot']]){
+    const u=units(kind);
+    u.forEach((e,i)=>{const a=Math.max(px(e.d),0),b=i+1<u.length?px(u[i+1].d):GW;if(b>a)H.push(`<div class="tu ${cls}" style="left:${a}px;width:${b-a}px">${e.l}</div>`)});
+  }
+  $('#ts').style.width=GW+'px';$('#ts').innerHTML=H.join('');
+  const L=[],G=[];
+  for(const e of units(z.bot)){const x=px(e.d);if(x>0)G.push(`<div class="gl" style="left:${x}px"></div>`)}
+  for(const e of units(z.top)){const x=px(e.d);if(x>0)G.push(`<div class="gl gm" style="left:${x}px"></div>`)}
+  if(DD)G.push(`<div class="dd" style="left:${px(DD)}px" title="Data date ${fd(DD)}"></div>`);
+  VIS.forEach((r,i)=>{
+    const y=i*ROWH,isSel=r.kind==='t'&&sel===r.t?' sel':'';
+    if(r.kind==='w'){
+      const w=r.w,c=collapsed.has(w.id),dd=Math.min(r.d,6);
+      L.push(`<div class="r w d${dd}" data-i="${i}" title="${esc(w.code)} ${esc(w.name)} (${w.n} activities)"><span class="wn" style="padding-left:${4+r.d*12}px"><b class="tg">${w.n?(c?'▸':'▾'):'·'}</b>${esc(w.code)}&nbsp; ${esc(w.name)}</span><span class="cst">${fd(w.s)}</span><span class="cfi">${fd(w.f)}</span><span class="ctf"></span></div>`);
+      G.push(`<div class="gr w" style="top:${y}px" data-i="${i}">${w.s&&w.f?`<div class="sb" style="left:${px(w.s)}px;width:${Math.max(px(w.f)-px(w.s),2)}px"></div>`:''}</div>`);
+    }else{
+      const t=r.t,cr=isCrit(t),m=isMile(t);
+      L.push(`<div class="r t${cr?' cr':''}${isSel}" data-i="${i}"><span class="cid" style="padding-left:${4+Math.min(r.d,8)*6}px" title="${esc(t.code)}">${esc(t.code)}</span><span class="cnm" title="${esc(t.name)}">${esc(t.name)}</span><span class="cdu">${m?'':num(t.dur)}</span><span class="cst">${t.type==='TT_FinMile'?'':fd(t.s)}</span><span class="cfi">${t.type==='TT_Mile'?'':fd(t.f)}</span><span class="ctf${t.tf!=null&&t.tf<-1e-6?' neg':''}">${num(t.tf)}</span></div>`);
+      let b='';
+      if(t.s&&t.f){
+        if(t.lf&&t.lf>t.f&&!cr&&t.status!=='TK_Complete'){const a=px(t.f),e=px(t.lf);b+=`<div class="fl" style="left:${a}px;width:${e-a}px"></div>`}
+        if(m){b+=`<div class="ms${cr?' cr':''}" style="left:${px(t.type==='TT_Mile'?t.s:t.f)-5}px"></div>`}
+        else{const a=px(t.s),e=px(t.f);b+=`<div class="tb${cr?' cr':''}${t.type==='TT_LOE'?' loe':''}${t.status==='TK_Complete'?' done':''}" style="left:${a}px;width:${Math.max(e-a,2)}px"></div>`}
+        if(labels)b+=`<div class="lb" style="left:${px(t.f)+9}px">${esc(t.name)}</div>`;
+      }
+      G.push(`<div class="gr${isSel}" style="top:${y}px" data-i="${i}" title="${esc(t.code)}: ${esc(t.name)}&#10;${fd(t.s)} to ${fd(t.f)}, total float ${num(t.tf)} d">${b}</div>`);
+    }
+  });
+  const hgt=VIS.length*ROWH;
+  $('#left').innerHTML=L.join('');$('#left').style.height=hgt+'px';
+  const g=$('#gantt');g.style.width=GW+'px';g.style.height=hgt+'px';g.innerHTML=G.join('');
+  $('#inner').style.width=(696+GW)+'px';
+}
+
+function mark(){
+  document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+  const i=VIS.findIndex(r=>r.kind==='t'&&r.t===sel);
+  if(i>=0)document.querySelectorAll(`[data-i="${i}"]`).forEach(e=>e.classList.add('sel'));
+  return i;
+}
+function relTable(list,other){
+  if(!list.length)return '<p style="color:#44505f;margin:2px 0">None</p>';
+  return `<table class="rel"><tr><th>Activity ID</th><th>Activity name</th><th>Rel.</th><th class="n">Lag (d)</th><th>Start</th><th>Finish</th><th class="n">TF (d)</th></tr>`+
+    list.map(l=>{const o=l[other];return `<tr data-id="${esc(o.id)}"><td>${esc(o.code)}</td><td title="${esc(o.name)}">${esc(o.name)}</td><td>${l.type}</td><td class="n">${num(l.lag)}</td><td>${fd(o.s)}</td><td>${fd(o.f)}</td><td class="n${o.tf!=null&&o.tf<-1e-6?' neg':''}">${num(o.tf)}</td></tr>`}).join('')+'</table>';
+}
+function showDet(t){
+  sel=t;mark();
+  const c=[t.cstr?`${CSTR[t.cstr]||t.cstr} ${fd(t.cstrd)}`:'',t.cstr2?`${CSTR[t.cstr2]||t.cstr2} ${fd(t.cstrd2)}`:''].filter(Boolean).join('; ')||'None';
+  const det=$('#det');
+  det.innerHTML=`<h3>${esc(t.code)} &nbsp; ${esc(t.name)} <button id="dx" style="float:right">Close</button></h3>
+  <div class="kv"><span>Type <b>${TYPE[t.type]||esc(t.type)}</b></span><span>Status <b>${STAT[t.status]||esc(t.status)}</b></span><span>Calendar <b>${esc(t.cal.name)}</b></span>
+  <span>Original duration <b>${num(t.dur)} d</b></span><span>Remaining <b>${num(t.rem)} d</b></span>
+  <span>Start <b>${fd(t.s)}</b>${t.as?' (actual)':''}</span><span>Finish <b>${fd(t.f)}</b>${t.af?' (actual)':''}</span>
+  <span>Late start <b>${fd(t.ls)}</b></span><span>Late finish <b>${fd(t.lf)}</b></span>
+  <span>Total float <b class="${t.tf!=null&&t.tf<-1e-6?'neg':''}">${num(t.tf)} d</b></span><span>Free float <b>${num(t.ff)} d</b></span>
+  <span>Constraint <b>${esc(c)}</b></span><span>WBS <b>${esc((W[t.wbs]||ROOT).code)} ${esc((W[t.wbs]||ROOT).name)}</b></span>${isCrit(t)?'<span class="warn">Critical</span>':''}</div>
+  <div class="two"><div><h4>Predecessors (${t.pred.length})</h4>${relTable(t.pred,'a')}</div><div><h4>Successors (${t.succ.length})</h4>${relTable(t.succ,'b')}</div></div>`;
+  det.classList.remove('hide');
+}
+function goto(id){
+  const t=T[id];if(!t)return;
+  sel=t;
+  let i=VIS.findIndex(r=>r.kind==='t'&&r.t===t);
+  if(i<0){
+    filt='all';q='';$('#q').value='';document.querySelectorAll('.flt').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
+    let w=W[t.wbs];while(w){collapsed.delete(w.id);w=w===ROOT?null:(W[w.parent]||ROOT)}
+    render();i=VIS.findIndex(r=>r.kind==='t'&&r.t===t);
+  }
+  showDet(t);
+  const sc=$('#scroller');
+  sc.scrollTop=Math.max(i*ROWH-120,0);
+  if(t.s){const x=pxf(t.s);if(x<sc.scrollLeft||x>sc.scrollLeft+sc.clientWidth-696-100)sc.scrollLeft=Math.max(x-200,0)}
+}
+
+function checks(){
+  const tk=TASKS.filter(t=>t.type!=='TT_LOE'&&t.type!=='TT_WBS');
+  const np=tk.filter(t=>!t.pred.length),ns=tk.filter(t=>!t.succ.length);
+  const neg=TASKS.filter(t=>t.tf!=null&&t.tf<-1e-6),cs=TASKS.filter(t=>t.cstr||t.cstr2);
+  const ln=TASKS.filter(t=>t.name.length>120);
+  const ids={};TASKS.forEach(t=>ids[t.code]=(ids[t.code]||0)+1);const dup=Object.keys(ids).filter(k=>ids[k]>1);
+  let nl=0,pl=0;const rt={};TASKS.forEach(t=>t.succ.forEach(l=>{if(l.lag<0)nl++;else if(l.lag>0)pl++;rt[l.type]=(rt[l.type]||0)+1}));
+  const ty={};TASKS.forEach(t=>{const k=TYPE[t.type]||t.type;ty[k]=(ty[k]||0)+1});
+  const stc={};TASKS.forEach(t=>{const k=STAT[t.status]||t.status;stc[k]=(stc[k]||0)+1});
+  const cl=t=>`<span data-id="${esc(t.id)}" title="${esc(t.name)}">${esc(t.code)}</span>`;
+  const list=(a,max=60)=>a.length?`<div class="codes">${a.slice(0,max).map(cl).join('')}${a.length>max?` … and ${a.length-max} more`:''}</div>`:'';
+  const res=(n,good)=>n===0?`<span class="ok">${good}</span>`:`<span class="warn">${n}</span>`;
+  const obj=o=>Object.entries(o).map(([k,v])=>`${esc(k)} ${v}`).join(', ');
+  $('#mcard').innerHTML=`<h2>Checks: ${esc(P.proj_short_name)} <button id="mx" style="float:right">Close</button></h2>
+  <p class="note">Quick checks on the logic and on the dates stored in the file (Primavera's last calculation). Click an Activity ID to go to it. To test whether the stored dates are still valid, or to recalculate after an edit, ask Claude to run xerkit (cpm / reschedule).</p>
+  <h4>Activities: ${TASKS.length} (${obj(ty)}); status: ${obj(stc)}</h4>
+  <h4>Relationships: ${RELS} (${obj(rt)}); with positive lag ${pl}, with negative lag (lead) ${nl}</h4>
+  <h4>No predecessor (open start): ${np.length<=1?`<span class="ok">${np.length}</span>`:`<span class="warn">${np.length}</span>`}</h4>${list(np)}
+  <h4>No successor (open finish): ${ns.length<=1?`<span class="ok">${ns.length}</span>`:`<span class="warn">${ns.length}</span>`}</h4>${list(ns)}
+  <h4>Negative total float: ${res(neg.length,'none')}</h4>${list(neg)}
+  <h4>Constraints: ${cs.length?cs.length:'<span class="ok">none</span>'}</h4>${cs.length?`<div class="codes">${cs.slice(0,60).map(t=>`<span data-id="${esc(t.id)}">${esc(t.code)}: ${esc(CSTR[t.cstr]||t.cstr)} ${fd(t.cstrd)}</span>`).join('')}</div>`:''}
+  <h4>Activity names over 120 characters (Primavera limit): ${res(ln.length,'none')}</h4>${list(ln)}
+  <h4>Duplicate Activity IDs: ${res(dup.length,'none')}</h4>${dup.length?`<div class="codes">${dup.slice(0,60).map(d=>`<span>${esc(d)}</span>`).join('')}</div>`:''}
+  <h4>Critical activities (total float 0 or less): ${TASKS.filter(isCrit).length}; project finish ${fd(FIN)}; data date ${fd(DD)}</h4>`;
+  $('#modal').classList.remove('hide');
+}
+function exportCsv(){
+  const rows=[['Activity ID','Activity Name','WBS','Activity Type','Status','Original Duration (d)','Start','Finish','Late Start','Late Finish','Total Float (d)','Free Float (d)','Critical','Predecessors','Successors']];
+  const qv=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  VIS.forEach(r=>{
+    if(r.kind==='w'){rows.push([r.w.code,'WBS: '+r.w.name,'','','','',fd(r.w.s),fd(r.w.f)]);return}
+    const t=r.t,w=W[t.wbs]||ROOT;
+    rows.push([t.code,t.name,w.code+' '+w.name,TYPE[t.type]||t.type,STAT[t.status]||t.status,isMile(t)?'':num(t.dur),fd(t.s),fd(t.f),fd(t.ls),fd(t.lf),num(t.tf),num(t.ff),isCrit(t)?'Yes':'',
+      t.pred.map(l=>l.a.code+' '+l.type+(l.lag?(l.lag>0?'+':'')+num(l.lag)+'d':'')).join('; '),
+      t.succ.map(l=>l.b.code+' '+l.type+(l.lag?(l.lag>0?'+':'')+num(l.lag)+'d':'')).join('; ')]);
+  });
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(qv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName.replace(/\.xer$/i,'')+' - activities.csv';document.body.appendChild(a);a.click();a.remove();
+}
+
+$('#open').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{openFile(e.target.files[0]);e.target.value=''};
+$('#proj').onchange=e=>build(e.target.value);
+document.querySelectorAll('.flt').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('.flt').forEach(x=>x.classList.toggle('on',x===b));render();mark();$('#scroller').scrollTop=0});
+document.querySelectorAll('.zm').forEach(b=>b.onclick=()=>{zoom=b.dataset.z;document.querySelectorAll('.zm').forEach(x=>x.classList.toggle('on',x===b));render();mark()});
+let qt=null;$('#q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim();render();mark();$('#scroller').scrollTop=0},200)};
+$('#col').onclick=()=>{Object.values(W).forEach(w=>{if(w!==ROOT&&w.n)collapsed.add(w.id)});render();mark()};
+$('#exp').onclick=()=>{collapsed.clear();render();mark()};
+$('#lbl').onclick=()=>{labels=!labels;$('#lbl').classList.toggle('on',labels);render();mark()};
+$('#chk').onclick=checks;
+$('#csv').onclick=exportCsv;
+function rowClick(e){
+  const r=e.target.closest('[data-i]');if(!r)return;
+  const v=VIS[+r.dataset.i];if(!v)return;
+  if(v.kind==='w'){if(!v.w.n)return;const st=$('#scroller').scrollTop;collapsed.has(v.w.id)?collapsed.delete(v.w.id):collapsed.add(v.w.id);render();mark();$('#scroller').scrollTop=st}
+  else showDet(v.t);
+}
+$('#left').onclick=rowClick;$('#gantt').onclick=rowClick;
+$('#det').onclick=e=>{if(e.target.id==='dx'){$('#det').classList.add('hide');sel=null;mark();return}const tr=e.target.closest('tr[data-id]');if(tr)goto(tr.dataset.id)};
+$('#modal').onclick=e=>{if(e.target.id==='modal'||e.target.id==='mx'){$('#modal').classList.add('hide');return}const s=e.target.closest('[data-id]');if(s){$('#modal').classList.add('hide');goto(s.dataset.id)}};
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('over')}));
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop').classList.remove('over')});
+document.addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('over');openFile(e.dataTransfer.files[0])});
+</script>
+</body>
+</html>
