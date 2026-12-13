@@ -5,4 +5,4 @@
 
 ## 1.0.1 (13-Dec-2026)
 - Plugin folder now holds instructions and icon only (Claude directory rules). Claude downloads xerkit.py from the v1.0.0 release and verifies its SHA-256 on first use.
-- Tool moved to tools/, viewer renamed tools/xer-viewer.html, sample moved to samples/.
+- Tool moved to tools/, viewer renamed tools/xer-viewer.html. Sample .xer removed from the repository.

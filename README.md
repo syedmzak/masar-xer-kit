@@ -99,9 +99,8 @@ The full API and rules are in [`SKILL.md`](plugins/masar-xer-kit/skills/masar-xe
 |---|---|
 | `tools/xerkit.py` | The tool (also attached to each release) |
 | `tools/xer-viewer.html` | Read-only viewer |
-| `samples/sample-villa.xer` | Made-up sample project |
 | `plugins/masar-xer-kit/` | The Claude plugin: instructions only. On first use Claude downloads `xerkit.py` from the release and checks its SHA-256 before running it. |
-| `docs/` | Sample Gantt (PDF and picture) |
+| `docs/` | Example Gantt print from a made-up project (PDF and picture) |
 
 ## How it works (in brief)
 
@@ -120,15 +119,6 @@ The full API and rules are in [`SKILL.md`](plugins/masar-xer-kit/skills/masar-xe
 - **Progressed schedules** (actual dates), level-of-effort and WBS-summary activities, resource levelling and most other constraint types are not fully modelled. Text edits such as names, codes and WBS names are safe on any file, but recalculation of these schedules should be done in P6.
 - **Baselines:** an `.xer` file does not carry them.
 - **Final confirmation:** always ask a planner to import the result into P6 and press F9 before formal issue.
-
-## Try it
-
-`samples/sample-villa.xer` is a small made-up project with 20 activities, built for this kit. It is not an export from P6.
-
-```
-python xerkit.py cpm samples/sample-villa.xer
-python xerkit.py ganttpdf samples/sample-villa.xer villa.pdf "Sample Villa Project"
-```
 
 ## Licence
 

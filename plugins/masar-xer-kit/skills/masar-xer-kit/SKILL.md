@@ -24,7 +24,6 @@ The tool files are published on the project's GitHub release. They are not insid
 |---|---|---|
 | xerkit.py (required) | https://github.com/syedmzak/masar-xer-kit/releases/download/v1.0.0/xerkit.py | e85ce1a8148bee3dd467430e1d8d01bc6b298bbc0121d797077d445448ced245 |
 | xer-viewer.html (optional viewer) | https://github.com/syedmzak/masar-xer-kit/releases/download/v1.0.0/xer-viewer.html | c6c791e27c7855325a6bafe883cda680cb612942458047e80a424c05f06b94dc |
-| sample-villa.xer (optional sample) | https://github.com/syedmzak/masar-xer-kit/releases/download/v1.0.0/sample-villa.xer | 0d8cba839bf9e576a0ac0705e86622cf67949253cf769e37638c68256f813379 |
 
 1. **Choose a tool folder.** On the user's own computer, use `<home>/.masar-xer-kit/1.0.0/`. In a temporary sandbox, use any working folder.
 2. **Reuse if present.** If `xerkit.py` is already in that folder, or in a `tools/` folder next to this SKILL.md (the offline `.skill` bundle), and its SHA-256 matches the table, use it.
@@ -100,7 +99,3 @@ An XER also carries no baselines. Text edits such as renames, WBS names and code
 ## Viewer
 
 `xer-viewer.html` (optional download, see the table above) is a read-only viewer the user opens in Chrome or Edge. They pick an .xer file, and it shows the WBS, activities, dates, float, critical path and Gantt, and can export to CSV. The file is read locally, never uploaded. Offer it when the user wants to look at a programme themselves: download it into the tool folder, verify it, and give the user its path.
-
-## Try it
-
-`sample-villa.xer` (optional download) is a small made-up project with 20 activities. Run `cpm` on it, then `ganttpdf`, to see the tool work end to end.
